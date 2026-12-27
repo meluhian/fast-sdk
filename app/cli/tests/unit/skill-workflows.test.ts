@@ -10,7 +10,7 @@ const skill = 'skills/fast/SKILL.md';
 function checkCommand(command: string): string | undefined {
   const argv: string[] = [];
   // Keep quoted paths (including spaces and #) together, also after --flag=.
-  const words = /(--[\w-]+=)?(?:"([^"]*)"|'([^']*)')|\S+/g;
+  const words = /(--[\w-]+=)?(?:"([^"]*)"|'([^']*)')(?=\s|$)|\S+/g;
   for (const [word, prefix, double, single] of command.matchAll(words)) {
     if (word.startsWith('#')) break;
     const quoted = double ?? single;
@@ -115,6 +115,12 @@ describe('Fast skill CLI workflows', () => {
       expect.stringContaining(`${skill}:4 fast info history --unknown`),
       expect.stringContaining(`${skill}:7 fast network add custom`),
     ]);
+  });
+
+  it('requires a separator between a quoted recipient and the amount', () => {
+    expect(checkCommand('send "alice.smith" 10')).toBeUndefined();
+    expect(checkCommand('send "alice.smith"10')).toBeDefined();
+    expect(checkCommand("send 'alice.smith'10")).toBeDefined();
   });
 
   it('reports unsupported shell operators', () => {
